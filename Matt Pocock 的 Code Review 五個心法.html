@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>Matt Pocock 的 Code Review 五個心法</title>
+<meta name="claude:search" content="一份可互動的簡報摘要，整理 Matt Pocock 在 AI Engineer Paris 2026 談如何解決 PR 審查瓶頸的五個心法。可用鍵盤或按鈕翻頁，點開每個心法的對應行動，並勾選明天可做的五件事。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f3ec;--card:#fffdf8;--ink:#1d2433;--mute:#5b6577;--acc:#d9531e;--acc2:#1f6f6b;--line:#e2dccd;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14181f;--card:#1c222c;--ink:#eef1f6;--mute:#a3adbf;--acc:#ff8a55;--acc2:#5fc5bf;--line:#2d3644}}
+:root[data-theme="dark"]{--bg:#14181f;--card:#1c222c;--ink:#eef1f6;--mute:#a3adbf;--acc:#ff8a55;--acc2:#5fc5bf;--line:#2d3644}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 22px;font-size:14px;color:var(--mute)}
+header b{color:var(--ink)}
+main{flex:1;position:relative;overflow:hidden}
+.slide{position:absolute;inset:0;padding:12px 22px;display:none;flex-direction:column;justify-content:center;max-width:920px;margin:0 auto;overflow-y:auto}
+.slide.on{display:flex;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.tag{color:var(--acc);font-weight:700;letter-spacing:.08em;font-size:14px}
+h1{font-size:clamp(30px,6vw,54px);line-height:1.2;margin:10px 0 16px}
+h2{font-size:clamp(26px,4.6vw,40px);line-height:1.25;margin:8px 0 14px}
+p{font-size:clamp(17px,2.4vw,21px);line-height:1.7;margin:0 0 14px}
+.mute{color:var(--mute)}
+.big{font-size:clamp(80px,16vw,150px);font-weight:800;color:var(--acc);line-height:1;opacity:.9}
+.row{display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap}
+.reveal{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--acc2);border-radius:12px;padding:16px 18px;margin-top:8px;cursor:pointer;width:100%}
+.reveal .hd{font-weight:700;color:var(--acc2);display:flex;justify-content:space-between;font-size:17px}
+.reveal .bd{display:none;margin-top:10px;font-size:clamp(16px,2.2vw,19px);line-height:1.7}
+.reveal.open .bd{display:block}
+.reveal.open .hd span{transform:rotate(180deg)}
+.hd span{transition:.2s}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.jump{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:left;font:inherit;color:var(--ink);cursor:pointer}
+.jump:hover{border-color:var(--acc)}
+.jump small{display:block;color:var(--acc);font-weight:700;margin-bottom:4px}
+.check{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:9px;cursor:pointer;font-size:clamp(15px,2.1vw,18px);line-height:1.55}
+.check input{width:22px;height:22px;margin-top:3px;accent-color:var(--acc2);flex:none}
+.check.done{opacity:.55;text-decoration:line-through}
+.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0 14px}
+.bar i{display:block;height:100%;width:0;background:var(--acc2);transition:width .3s}
+footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 22px calc(12px + env(safe-area-inset-bottom,0px))}
+button.nav{border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px;padding:10px 20px;border-radius:999px;cursor:pointer}
+button.nav:disabled{opacity:.35;cursor:default}
+button.nav.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.dots{display:flex;gap:8px}
+.dots button{width:11px;height:11px;border-radius:50%;border:0;background:var(--line);padding:0;cursor:pointer}
+.dots button.on{background:var(--acc);transform:scale(1.35)}
+.note{font-size:14px;color:var(--mute);margin-top:6px}
+</style>
+</head>
+<body>
+<header><span><b>EP412</b>・AI懶人報</span><span id="pg">1 / 7</span></header>
+<main id="main">
+
+<section class="slide on">
+  <div class="tag">簡報摘要</div>
+  <h1>Matt Pocock 怎麼 Code Review？<br>解決海量 PR 的五個心法</h1>
+  <p class="mute">AI 讓開一個 PR 變得非常容易，但要開出一個值得 review 的 PR，並沒有變容易多少。瓶頸因此落在 review。</p>
+  <p class="mute" style="font-size:16px">來源：AI Engineer Paris 2026 演講〈Fixing the PR Bottleneck〉，由 AI懶人報 整理成五個心法（2026 年 10 月 2 日）。</p>
+  <div class="grid" id="toc"></div>
+  <p class="note">提示：用左右方向鍵或下方按鈕翻頁，點選方塊可直接跳到該心法。</p>
+</section>
+
+<section class="slide">
+  <div class="row"><div class="big">1</div><div style="flex:1;min-width:240px">
+    <div class="tag">心法一</div><h2>要變快，先裝煞車</h2>
+    <p>AI 產出越快，越需要有層層把關的機制，速度才不會變成混亂。</p></div></div>
+  <div class="reveal"><div class="hd">對應行動 <span>▾</span></div><div class="bd">列出你的 PR 會經過哪幾層，把空的那一層補起來。</div></div>
+</section>
+
+<section class="slide">
+  <div class="row"><div class="big">2</div><div style="flex:1;min-width:240px">
+    <div class="tag">心法二</div><h2>測試會說謊</h2>
+    <p>只是把實作再寫一次的測試，無法證明程式是對的。測試應該針對模組的介面。</p></div></div>
+  <div class="reveal"><div class="hd">對應行動 <span>▾</span></div><div class="bd">測試只准打在模組的介面上，把實作再寫一次的測試直接刪掉。</div></div>
+</section>
+
+<section class="slide">
+  <div class="row"><div class="big">3</div><div style="flex:1;min-width:240px">
+    <div class="tag">心法三</div><h2>寫 code 跟守規範，交給兩個 agent</h2>
+    <p>一個 agent 負責寫，另一個專門負責檢查是否守規範，分工比讓一個 agent 兼顧更清楚。</p></div></div>
+  <div class="reveal"><div class="hd">對應行動 <span>▾</span></div><div class="bd">把寫法規範從 AGENTS.md／CLAUDE.md 搬進 coding-standards.md，交給 review 的 agent，讓它直接 commit。</div></div>
+</section>
+
+<section class="slide">
+  <div class="row"><div class="big">4</div><div style="flex:1;min-width:240px">
+    <div class="tag">心法四</div><h2>人只守回不去的門</h2>
+    <p>人的時間有限，只花在做了就難以回頭的決定上，其餘交給機制。</p></div></div>
+  <div class="reveal"><div class="hd">對應行動 <span>▾</span></div><div class="bd">每個 PR 先標示是單向門還是雙向門，你的時間只留給單向門。</div></div>
+</section>
+
+<section class="slide">
+  <div class="row"><div class="big">5</div><div style="flex:1;min-width:240px">
+    <div class="tag">心法五</div><h2>review 的是系統</h2>
+    <p>與其一再人工指出同樣的問題，不如把它變成系統的一部分。</p></div></div>
+  <div class="reveal"><div class="hd">對應行動 <span>▾</span></div><div class="bd">每週跑一次 retro，同一句 review 意見不要寫第二次。</div></div>
+</section>
+
+<section class="slide">
+  <div class="tag">明天就能做</div>
+  <h2>五件事，勾選你的進度</h2>
+  <div class="bar"><i id="fill"></i></div>
+  <div id="todo"></div>
+  <p class="note">進度只存在目前頁面。內容依影片說明欄整理，並非演講逐字稿。</p>
+</section>
+
+</main>
+<footer>
+  <button class="nav" id="prev">← 上一頁</button>
+  <div class="dots" id="dots"></div>
+  <button class="nav pri" id="next">下一頁 →</button>
+</footer>
+<script>
+(function(){
+  var slides=[].slice.call(document.querySelectorAll('.slide')),i=0;
+  var titles=['要變快，先裝煞車','測試會說謊','寫 code 跟守規範，交給兩個 agent','人只守回不去的門','review 的是系統'];
+  var dots=document.getElementById('dots'),pg=document.getElementById('pg');
+  var prev=document.getElementById('prev'),next=document.getElementById('next');
+  slides.forEach(function(_,n){var b=document.createElement('button');b.setAttribute('aria-label','第 '+(n+1)+' 頁');b.onclick=function(){go(n)};dots.appendChild(b)});
+  function go(n){
+    i=Math.max(0,Math.min(slides.length-1,n));
+    slides.forEach(function(s,k){s.classList.toggle('on',k===i)});
+    [].forEach.call(dots.children,function(d,k){d.classList.toggle('on',k===i)});
+    pg.textContent=(i+1)+' / '+slides.length;
+    prev.disabled=i===0;next.disabled=i===slides.length-1;
+    try{if(location.hash!=='#s'+(i+1))history.replaceState(null,'','#s'+(i+1))}catch(e){}
+  }
+  prev.onclick=function(){go(i-1)};next.onclick=function(){go(i+1)};
+  document.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'||e.key==='PageDown')go(i+1);
+    if(e.key==='ArrowLeft'||e.key==='PageUp')go(i-1);
+  });
+  var toc=document.getElementById('toc');
+  titles.forEach(function(t,k){var b=document.createElement('button');b.className='jump';b.innerHTML='<small>心法'+(k+1)+'</small>'+t;b.onclick=function(){go(k+1)};toc.appendChild(b)});
+  [].forEach.call(document.querySelectorAll('.reveal'),function(r){r.onclick=function(){r.classList.toggle('open')}});
+  var items=['列出你的 PR 會經過哪幾層，把空的那一層補起來','測試只准打在模組的介面上，把實作再寫一次的測試直接刪掉','寫法規範從 AGENTS.md／CLAUDE.md 搬進 coding-standards.md，交給 review 的 agent，讓它直接 commit','每個 PR 先標單向門還是雙向門，你的時間只留給單向門','每週跑一次 retro，同一句 review 意見不要寫第二次'];
+  var todo=document.getElementById('todo'),fill=document.getElementById('fill');
+  function upd(){var c=todo.querySelectorAll('input:checked').length;fill.style.width=(c/items.length*100)+'%'}
+  items.forEach(function(t,k){
+    var l=document.createElement('label');l.className='check';
+    l.innerHTML='<input type="checkbox"><span>'+(k+1)+'. '+t+'</span>';
+    l.querySelector('input').onchange=function(e){l.classList.toggle('done',e.target.checked);upd()};
+    todo.appendChild(l);
+  });
+  var m=/^#s(\d+)$/.exec(location.hash);go(m?parseInt(m[1],10)-1:0);
+})();
+</script>
+</body>
+</html>

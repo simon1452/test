@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fixing the PR Bottleneck 簡報摘要</title>
+<meta name="claude:search" content="Matt Pocock 在 AI Engineer Paris 2026 演講「Fixing the PR Bottleneck」的繁體中文重點摘要。把程式碼品質分成自動檢查、自動審查、人工審查三層，說明如何讓 AI 產生的 PR 更容易被審核。類似技術演講筆記或讀書摘要頁。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&display=swap">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#EEF1F4; --surface:#FFFFFF; --ink:#14202B; --muted:#52606D; --line:#CBD2D9;
+  --check:#1F7A6D; --check-bg:#E3F2EF;
+  --review:#3B4BA8; --review-bg:#E8EBF8;
+  --human:#B4690E; --human-bg:#FBEFDC;
+  --code-bg:#F4F6F8;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F161D; --surface:#17212B; --ink:#E6ECF1; --muted:#9AA8B5; --line:#2C3A47;
+    --check:#52C4B0; --check-bg:#143029;
+    --review:#8F9CF0; --review-bg:#1C2347;
+    --human:#F0B25A; --human-bg:#3A2A10;
+    --code-bg:#101820; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F161D; --surface:#17212B; --ink:#E6ECF1; --muted:#9AA8B5; --line:#2C3A47;
+  --check:#52C4B0; --check-bg:#143029;
+  --review:#8F9CF0; --review-bg:#1C2347;
+  --human:#F0B25A; --human-bg:#3A2A10;
+  --code-bg:#101820; color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.8 "Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif}
+main{max-width:760px;margin:0 auto;padding:40px 20px 72px}
+a{color:var(--review);text-underline-offset:3px;word-break:break-all}
+h1,h2,h3{font-family:"Noto Serif TC","Songti TC",serif;line-height:1.35;margin:0}
+h1{font-size:clamp(30px,6vw,44px);font-weight:900;letter-spacing:.01em}
+h2{font-size:26px;font-weight:900;margin-bottom:6px}
+h3{font-size:18px;font-weight:600;margin:26px 0 6px}
+p{margin:10px 0}
+.src{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--ink);padding:14px 18px;margin:0 0 32px;font-size:15px}
+.src b{display:block;margin-bottom:2px}
+.meta{color:var(--muted);font-size:15px;margin:12px 0 0}
+.lede{font-size:19px;margin:28px 0 8px}
+.stack{margin:32px 0 8px;border:1px solid var(--line);background:var(--surface)}
+.stack div{padding:12px 18px;border-top:1px solid var(--line);font-weight:500}
+.stack div:first-child{border-top:0}
+.stack .s1{border-left:8px solid var(--check)} .stack .s2{border-left:8px solid var(--review)} .stack .s3{border-left:8px solid var(--human)}
+.stack small{display:block;color:var(--muted);font-weight:400;font-size:14px}
+section.layer{margin:48px 0 0;padding:22px 22px 26px;background:var(--surface);border:1px solid var(--line);border-top-width:8px}
+.l1{border-top-color:var(--check)} .l2{border-top-color:var(--review)} .l3{border-top-color:var(--human)}
+.l1 h2{color:var(--check)} .l2 h2{color:var(--review)} .l3 h2{color:var(--human)}
+.tag{margin:0 0 8px;color:var(--muted);font-size:15px}
+ul{padding-left:1.2em;margin:8px 0} li{margin:6px 0}
+.lie{background:var(--check-bg);padding:12px 16px;margin:10px 0;border-left:4px solid var(--check)}
+.lie b{display:block}
+pre{background:var(--code-bg);border:1px solid var(--line);padding:12px 14px;margin:8px 0;overflow-x:auto;font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em;background:var(--code-bg);padding:1px 5px}
+pre code{background:none;padding:0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.pair div{padding:12px 16px;background:var(--review-bg);border-left:4px solid var(--review)}
+.pair div:last-child{background:var(--human-bg);border-left-color:var(--human)}
+.pair b{display:block}
+@media(max-width:560px){.pair{grid-template-columns:1fr}}
+.take{margin-top:52px;padding:22px;background:var(--ink);color:var(--bg)}
+.take h2{color:var(--bg)}
+.take li{margin:8px 0}
+footer{margin-top:28px;color:var(--muted);font-size:14px}
+:focus-visible{outline:3px solid var(--review);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+  <div class="src">
+    <b>原始影片連結</b>
+    <a href="https://www.youtube.com/watch?v=LlgiOCmFG_w">https://www.youtube.com/watch?v=LlgiOCmFG_w</a>
+  </div>
+
+  <h1>Fixing the PR Bottleneck</h1>
+  <p class="meta">講者：Matt Pocock（AI Hero）｜AI Engineer Paris 2026，Coding Agents &amp; Software Factories 場次｜約 22 分鐘</p>
+
+  <p class="lede">PR 一直是組織裡的瓶頸，AI 讓開 PR 變得很容易，卻沒讓「值得審的 PR」變多。Pocock 的主張是：別只想著讓程式寫得更快，而是把 PR 前後的流程做好，讓真正送到人類面前的東西更好審。</p>
+
+  <div class="stack" aria-label="三層品質把關">
+    <div class="s1">1. 自動檢查<small>lint、型別檢查、測試。便宜、結果固定，只花 CPU</small></div>
+    <div class="s2">2. 自動審查<small>由 agent 檢視 diff，抓測試沒抓到的問題</small></div>
+    <div class="s3">3. 人工審查<small>整個流程中最貴的一步</small></div>
+  </div>
+  <p>目標：靠前兩層把品質拉高，讓人工審查變快。他把這些機制稱為「煞車」，煞車反而讓整體更快。</p>
+
+  <h3>為什麼需要煞車</h3>
+  <ul>
+    <li>老闆要你用更少的人力做更多的 PR，這是 AI 的核心承諾，也催生了「軟體工廠」：部分工作由 agent 主動發起，而不是人。</li>
+    <li>沒有把關的軟體工廠只會變成「slop cannon」，大量無法審閱的爛 PR。</li>
+    <li>程式碼是 agent 工作的環境，爛程式碼會繁衍出更多爛程式碼。</li>
+  </ul>
+
+  <section class="layer l1">
+    <h2>第一層：自動檢查</h2>
+    <p class="tag">便宜，所以可以多加，你多半用得還不夠。</p>
+    <p>但綠燈 CI 不等於可以合併，檢查也會說謊。後面兩層的任務就是當「測謊機」。他展示了 agent 寫出的三種有問題的測試：</p>
+    <div class="lie"><b>套套邏輯測試（tautological）</b>實作寫 <code>X_POST_CHARACTER_LIMIT = 280</code>，測試就斷言它等於 280。他提到 Opus 5 特別愛寫這種。</div>
+    <div class="lie"><b>對結構過度敏感的測試</b>為了確認頁面上兩個區塊的順序，測試不去渲染，而是直接讀原始碼檔、比對字串位置。改寫法就會壞。</div>
+    <div class="lie"><b>不可能失敗的測試</b>濫用 mock，把 <code>AudioContext</code> 整個換成假的，真實環境的怪狀況永遠測不到。</div>
+    <h3>讓檢查更難作弊：深模組</h3>
+    <p>用 John Ousterhout 的「深模組」概念：用簡單的介面包住複雜的實作。只在介面層測試，就不會寫出依賴內部細節的測試。他的 skill 會掃描程式庫，產出 HTML 報告，列出可「加深模組」的機會與前後對照，並附上一套共同語彙：locality（相關程式碼是否放在一起）、leverage（呼叫端用簡單介面得到的價值）、seam。</p>
+  </section>
+
+  <section class="layer l2">
+    <h2>第二層：自動審查</h2>
+    <p class="tag">核心觀點：不要把編碼規範塞給實作者 agent。</p>
+    <p>實作者 agent 已經要探索、修改、除錯，負擔很重，再加規範表現會更差。審查者的工作量反而很輕，可以放進更多規範。</p>
+    <ul>
+      <li><b>分兩步：</b><code>/implement</code> 讓它能動，<code>/code-review</code> 讓它變好。類似 red-green-refactor，用另一個 context window 做重構。</li>
+      <li><b>規範放對地方：</b>寫在 <code>CODING_STANDARDS.md</code>，只給 code review 子 agent 讀，不放進全域的 <code>AGENTS.md</code>。</li>
+      <li><b>不要外包自動審查：</b>通用的第三方審查器要嘛太籠統、誤報多，要嘛太特定。建議自己累積規範、在團隊共享，把沒人讀的文件也併進來。</li>
+      <li><b>審查者要直接提交修正，而非只留言：</b>留言只會增加人類的閱讀量，有疑問時才留言。</li>
+      <li>別再想一次寫出完美的程式碼。</li>
+    </ul>
+  </section>
+
+  <section class="layer l3">
+    <h2>第三層：人工審查</h2>
+    <p class="tag">讓人類又快又準地理解「為什麼」。</p>
+    <ul>
+      <li><b>不是每個審查都一樣重要。</b>借用 AWS 的說法：單向門或雙向門？多數 PR 是雙向門，能輕易還原；只有少數才需要全力審。新的 PR skill 會在描述裡標出「Merge Danger」，包含門的類型與影響範圍（blast radius）。</li>
+      <li><b>用圖說明：</b>推薦 humanlayer/skills 的 <code>/show-me</code>，用圖片與圖表取代大段文字，讓審查者看懂改了什麼、為什麼改。</li>
+      <li><b>審的是產生程式碼的系統：</b>同一種意見不該寫第二次。</li>
+    </ul>
+    <div class="pair">
+      <div><b>/retro</b>把一週的 session、PR 與審查意見全部拉進來，回顧哪裡重複出錯。</div>
+      <div><b>產出</b>建議新增哪些自動檢查與編碼規範，讓下次審查更輕鬆。</div>
+    </div>
+  </section>
+
+  <div class="take">
+    <h2>重點整理</h2>
+    <ul>
+      <li>瓶頸在人工審查，解法不是移除人，而是強化前兩層，讓人的工作變輕。</li>
+      <li>檢查會說謊，要用深模組與獨立的審查 agent 去查驗。</li>
+      <li>實作與審查分開：先做出來，再做得好。</li>
+      <li>讓審查者直接改，並用風險標示與圖解加快人工審查。</li>
+      <li>用 retro 把每次審查的教訓變成檢查與規範，下次就不用再寫同一則留言。</li>
+    </ul>
+  </div>
+
+  <footer>講者的 skills 在 aihero.dev/skills，他在演講中說預計當週發布 1.3 版。本摘要依據官方逐字稿與投影片整理，部分段落為意譯，細節請以影片為準。</footer>
+</main>
+</body>
+</html>

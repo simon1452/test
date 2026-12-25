@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI 時代頂尖工程師的 6 個 mindset 摘要</title>
+<meta name="claude:search" content="這是一支約 11 分鐘的中文影片的摘要頁。當每位工程師都能一天發出十幾二十個 PR，頂尖工程師的差別在哪？影片沿著一個改動從 ticket 到 production 的路線，整理出六個 mindset：先問值不值得做、讓 agent 自己驗收、講得出為什麼、上線後還是我的事、不能只有我會、讓人放心交給我。內容引用 Boris Cherny、Lauren Tan、Addy Osmani 等人的做法。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&display=swap">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#EEF1F4; --surface:#FFFFFF; --ink:#14202B; --muted:#52606D; --line:#CBD2D9;
+  --a1:#1F7A6D; --a1-bg:#E3F2EF;
+  --a2:#3B4BA8; --a2-bg:#E8EBF8;
+  --a3:#B4690E; --a3-bg:#FBEFDC;
+  --code-bg:#F4F6F8;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F161D; --surface:#17212B; --ink:#E6ECF1; --muted:#9AA8B5; --line:#2C3A47;
+    --a1:#52C4B0; --a1-bg:#143029;
+    --a2:#8F9CF0; --a2-bg:#1C2347;
+    --a3:#F0B25A; --a3-bg:#3A2A10;
+    --code-bg:#101820; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F161D; --surface:#17212B; --ink:#E6ECF1; --muted:#9AA8B5; --line:#2C3A47;
+  --a1:#52C4B0; --a1-bg:#143029;
+  --a2:#8F9CF0; --a2-bg:#1C2347;
+  --a3:#F0B25A; --a3-bg:#3A2A10;
+  --code-bg:#101820; color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.8 "Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif}
+main{max-width:760px;margin:0 auto;padding:40px 20px 72px}
+a{color:var(--a2);text-underline-offset:3px;word-break:break-all}
+h1,h2,h3{font-family:"Noto Serif TC","Songti TC",serif;line-height:1.35;margin:0}
+h1{font-size:clamp(30px,6vw,44px);font-weight:900}
+h2{font-size:24px;font-weight:900}
+p{margin:10px 0}
+ul{padding-left:1.2em;margin:8px 0} li{margin:6px 0}
+button{font:inherit;font-size:15px;color:var(--ink);background:var(--surface);border:1px solid var(--line);padding:6px 14px;cursor:pointer;min-height:38px}
+button:hover{border-color:var(--ink)}
+button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* REQUIRED: original link box, first element in <main> */
+.src{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--ink);padding:14px 18px;margin:0 0 32px;font-size:15px}
+.src b{display:block;margin-bottom:2px}
+.meta{color:var(--muted);font-size:15px;margin:12px 0 0}
+.lede{font-size:19px;margin:28px 0 8px}
+
+/* Interactive controls */
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 8px}
+.seg{display:inline-flex}
+.seg button+button{border-left:0}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;padding:0;list-style:none}
+.toc a{display:inline-block;padding:4px 12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-decoration:none;font-size:15px;word-break:normal}
+.toc a:hover{border-color:var(--ink)}
+.toast{color:var(--muted);font-size:14px;min-height:1.4em;margin:6px 0 0}
+
+/* Collapsible section cards: use s1 / s2 / s3 for accent color */
+details.sec{margin:20px 0 0;background:var(--surface);border:1px solid var(--line);border-top-width:8px}
+.s1{border-top-color:var(--a1)} .s2{border-top-color:var(--a2)} .s3{border-top-color:var(--a3)}
+.s1 h2{color:var(--a1)} .s2 h2{color:var(--a2)} .s3 h2{color:var(--a3)}
+details.sec>summary{cursor:pointer;padding:16px 22px;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary::after{content:"＋";color:var(--muted);font-size:20px}
+details.sec[open]>summary::after{content:"－"}
+.body{padding:0 22px 22px}
+.key{font-weight:500}
+.ts{display:inline-block;font:14px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;margin-left:8px;padding:0 6px;background:var(--code-bg);color:var(--a2);text-decoration:none;word-break:normal}
+.note{background:var(--a1-bg);padding:12px 16px;margin:10px 0;border-left:4px solid var(--a1)}
+.note b{display:block}
+.note.alt{background:var(--a3-bg);border-left-color:var(--a3)}
+pre{background:var(--code-bg);border:1px solid var(--line);padding:12px 14px;margin:8px 0;overflow-x:auto;font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em;background:var(--code-bg);padding:1px 5px}
+pre code{background:none;padding:0}
+/* Brief mode hides everything marked .detail */
+:root[data-mode="brief"] .detail{display:none}
+
+.take{margin-top:36px;padding:22px;background:var(--ink);color:var(--bg)}
+.take h2{color:var(--bg);margin-bottom:6px}
+.take li{margin:8px 0}
+footer{margin-top:28px;color:var(--muted);font-size:14px}
+:focus-visible{outline:3px solid var(--a2);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+  <div class="src">
+    <b>原始影片連結</b>
+    <a href="https://www.youtube.com/watch?v=q3TvqywTcV4">https://www.youtube.com/watch?v=q3TvqywTcV4</a>
+  </div>
+
+  <h1>AI 時代頂尖工程師的 6 個 mindset</h1>
+  <p class="meta">影片長度約 11 分鐘｜中文</p>
+  <p class="lede">當每位工程師都能靠 AI 一天發出十幾二十個 PR，差別不在寫得多快，而在一個改動從 ticket 到 production 的每一站，你願意負責什麼：先判斷值不值得做、讓 agent 自己驗收、講得出為什麼、盯著上線結果、把做法變成團隊共用的規則，最後讓別人放心把事情交給你。</p>
+
+  <div class="tools">
+    <span class="seg" role="group" aria-label="閱讀模式">
+      <button type="button" id="m-brief" aria-pressed="false">精簡</button>
+      <button type="button" id="m-full" aria-pressed="true">完整</button>
+    </span>
+    <button type="button" id="expand">全部展開</button>
+    <button type="button" id="collapse">全部收合</button>
+    <button type="button" id="copy">複製重點</button>
+    <button type="button" id="theme">主題：自動</button>
+  </div>
+  <p class="toast" id="toast" role="status" aria-live="polite"></p>
+  <ul class="toc" aria-label="段落導覽">
+    <li><a href="#sec-1">開場</a></li>
+    <li><a href="#sec-2">開工</a></li>
+    <li><a href="#sec-3">交付</a></li>
+    <li><a href="#sec-4">放大影響力</a></li>
+    <li><a href="#sec-5">6 個問題</a></li>
+  </ul>
+
+  <details class="sec s1" id="sec-1" open>
+    <summary><h2>開場：一天 20 個 PR，然後呢？</h2></summary>
+    <div class="body">
+      <p class="key">當每個工程師都能一天發出大量 PR，頂尖工程師與其他人的差別，在於六個沿著「改動路線」排列的 mindset。 <a class="ts" href="https://www.youtube.com/watch?v=q3TvqywTcV4&amp;t=12s" title="從這裡開始看">0:12</a></p>
+      <div class="detail">
+        <p>影片從 Claude Code 創造者 Boris Cherny 的工作方式談起，他每天能發出十幾二十個 PR。不只他一人：曾在 Meta React 團隊、參與 React Compiler 的 Lauren Tan，現在在 SpaceX 做 AI 產品 Grok Bot，她說自己一個月有 3,000 個 PR 進到 production。</p>
+        <div class="note"><b>核心問題</b>如果團隊裡每個工程師都能這樣出 PR，那團隊為什麼還需要你？</div>
+        <p>講者的答案是六個 mindset，剛好對應一個改動走的路：拿到 ticket（先問值不值得做）、開始寫（讓 agent 自己驗收）、開 PR（講得出為什麼）、到 production（上線後還是我的事）、回到團隊（不能只有我會）、面對全公司（讓人放心交給我）。兩個一組：開工、交付、放大影響力。</p>
+      </div>
+    </div>
+  </details>
+
+  <details class="sec s2" id="sec-2" open>
+    <summary><h2>開工：值不值得做、讓 agent 自己驗收</h2></summary>
+    <div class="body">
+      <p class="key">寫程式變便宜之後，最先要把關的是「該不該做」，其次是讓 agent 自己證明做對了。 <a class="ts" href="https://www.youtube.com/watch?v=q3TvqywTcV4&amp;t=76s" title="從這裡開始看">1:16</a></p>
+      <div class="detail">
+        <h3 style="font-size:19px;margin:22px 0 4px">Mindset 1｜先問值不值得做 <a class="ts" href="https://www.youtube.com/watch?v=q3TvqywTcV4&amp;t=76s" title="從這裡開始看">1:16</a></h3>
+        <p><b>從「怎麼做」改成先問「值得做嗎」，因為每個功能日後都要維護。</b></p>
+        <p>以前一個功能要兩週，時間不夠，大家自然會先挑過再做；到了 2027 年 AI 一個下午就寫完，反而沒人在挑。</p>
+        <div class="note"><b>例子：退款進度條</b>客人一直問退款進度，團隊交給 AI 做了即時進度條，下午就上線，客人還是一直問。回頭翻客服對話才發現，他們只想知道哪一天入帳；在退款通知裡多寫一句預計入帳日就夠了，進度條根本不用做。</div>
+        <p><b>明天的做法：</b>動手前在 ticket 上寫一句「不做會怎樣？」寫不出來，就先回去問清楚。</p>
+        <h3 style="font-size:19px;margin:22px 0 4px">Mindset 2｜讓 agent 自己驗收 <a class="ts" href="https://www.youtube.com/watch?v=q3TvqywTcV4&amp;t=149s" title="從這裡開始看">2:29</a></h3>
+        <p><b>從「它寫完我來檢查」改成「它先證明做對了，再交給我」。</b></p>
+        <p>Lauren 剛開始用 agent 時，得自己開瀏覽器檢查再把問題傳回去。但一個人會同時帶好幾個 agent，若每個都要等你親手點過，開 10 個就是 10 份等你檢查的東西；agent 能自己抓錯，才開得了 10 個。</p>
+        <div class="note"><b>例子：退款通知信</b>開工前先講好怎樣才算做完：信裡要有入帳日期、遇到假日要往後延、舊的通知信不能壞。agent 自己把系統跑起來、寄測試信、截圖，發現假日日期算錯，自己改好再跑一次，三條都過。</div>
+        <ul>
+          <li>交到你手上的有 PR、測試結果和截圖，不只一句「我做完了」。</li>
+          <li>信任一級一級給：一開始每個都看證據；某一類小改動（改文案、補測試）一直做對，就讓它自己 merge；付款、權限、刪資料仍要有人看過。</li>
+          <li>品質數據：Lauren 的團隊一個月有 11,000 個 PR 上線，大約每 200 個才有一個上線後被退回，比例反而比以前低。</li>
+        </ul>
+        <p><b>明天的做法：</b>挑一件你每次都要親手點過的檢查，寫成 agent 能自己跑完的步驟。</p>
+
+      </div>
+    </div>
+  </details>
+
+  <details class="sec s3" id="sec-3" open>
+    <summary><h2>交付：講得出為什麼、上線後還是我的事</h2></summary>
+    <div class="body">
+      <p class="key">程式碼和 PR 說明都可能是 AI 寫的，所以人要負責理解與結果。 <a class="ts" href="https://www.youtube.com/watch?v=q3TvqywTcV4&amp;t=268s" title="從這裡開始看">4:28</a></p>
+      <div class="detail">
+        <h3 style="font-size:19px;margin:22px 0 4px">Mindset 3｜講得出為什麼 <a class="ts" href="https://www.youtube.com/watch?v=q3TvqywTcV4&amp;t=268s" title="從這裡開始看">4:28</a></h3>
+        <p><b>按下 approve 之前，先確認你講得出為什麼；PR 說明的前三句要自己寫。</b></p>
+        <p>2027 年連 PR 說明都是 AI 寫的，每份看起來都很有道理，光看說明看不出有沒有人真的懂。</p>
+        <div class="note"><b>例子：庫存為什麼放快取</b>同樣的程式碼，第一種回答是「我問一下 AI」再貼一大段文字，大家還是不敢 approve。第二種回答是：商品頁很多人只是逛，庫存慢幾秒沒關係；但結帳時檢查與扣庫存由資料庫一次做完，才不會賣超過。大家很快就放心按下去。</div>
+        <p><b>明天的做法：</b>PR 說明的前三句自己寫：改了什麼、為什麼選這個做法、哪裡不確定。</p>
+        <h3 style="font-size:19px;margin:22px 0 4px">Mindset 4｜上線後還是我的事 <a class="ts" href="https://www.youtube.com/watch?v=q3TvqywTcV4&amp;t=344s" title="從這裡開始看">5:44</a></h3>
+        <p><b>從「merge 就做完了」改成「結果怎麼樣，我負責」。</b></p>
+        <p>一個人一天能上線十幾個改動，出錯機會也跟著變多；客人不管程式碼是誰寫的，PR 上掛的是你的名字。</p>
+        <div class="note alt"><b>例子：重複扣款</b>週五下午上線的付款功能，讓有些客人被扣兩次款。merge 完就下班的話，週一才會發現，整個週末客服電話響不停。如果上線前就寫好要看的重複扣款筆數並設好通知，第一筆出現當天就知道，先退回舊版，再把錢退給客人。</div>
+        <p><b>明天的做法：</b>只要會影響客人的 PR，都多寫一句：哪一天回來看、看哪個數字。</p>
+
+      </div>
+    </div>
+  </details>
+
+  <details class="sec s1" id="sec-4" open>
+    <summary><h2>放大影響力：不能只有我會、讓人放心交給我</h2></summary>
+    <div class="body">
+      <p class="key">前四個讓你自己可靠；後兩個讓團隊和整間公司也能依靠你。 <a class="ts" href="https://www.youtube.com/watch?v=q3TvqywTcV4&amp;t=419s" title="從這裡開始看">6:59</a></p>
+      <div class="detail">
+        <h3 style="font-size:19px;margin:22px 0 4px">Mindset 5｜不能只有我會 <a class="ts" href="https://www.youtube.com/watch?v=q3TvqywTcV4&amp;t=419s" title="從這裡開始看">6:59</a></h3>
+        <p><b>把「怎麼做才對」從你的腦袋搬進團隊共用的系統。</b></p>
+        <p>在 Lauren 的團隊，不熟這個專案的同事也能直接送 PR。每個人都帶著 agent，如果規則只在你腦袋裡，大家都得排隊等你。</p>
+        <div class="note"><b>例子：idempotency key</b>重複扣款的原因是第一次付款沒等到回應，系統又送了一次。重送時帶同一個編號，銀行看到編號一樣就只扣一次。若這條規則只存在你筆電的 agent 設定裡，隔壁同事的 agent 照樣寫錯。</div>
+        <ul>
+          <li>把規則寫進共用 repo 的 AGENTS.md（agent 的共用說明檔），每個 agent 一開工就讀到。</li>
+          <li>讀到不代表每次照做，所以再寫測試（同一筆付款送兩次只能扣一次）掛到 CI，沒過就當場擋下，訊息寫清楚為什麼、怎麼改。</li>
+          <li>告訴團隊這些規則誰都能改、能加。結果新同事第一週改付款程式碼，沒問過你，被擋下後 agent 照訊息補上，再送就過了；你休假那天手機一整天沒響。</li>
+        </ul>
+        <p><b>明天的做法：</b>挑一件只有你會做的事，找沒做過的同事只看你寫的東西做一次，你先不要幫忙，他卡在哪就補哪。</p>
+        <h3 style="font-size:19px;margin:22px 0 4px">Mindset 6｜讓人放心交給我 <a class="ts" href="https://www.youtube.com/watch?v=q3TvqywTcV4&amp;t=548s" title="從這裡開始看">9:08</a></h3>
+        <p><b>每個人都做了很多，數量已看不出差別；別人記得的是上次交給你，結果怎麼樣。</b></p>
+        <div class="note"><b>例子：訂單通知信晚了一小時</b>三個團隊都說不是我們這邊。如果你也說「不是我這邊」，明天還是沒人處理；如果你說「我先接，明天下班前給大家結論」，事情就開始動了。向主管報告時別談 message queue，給兩個選項：這週花兩天修好，或等下個月修但月底大促銷信會晚更久，主管聽得懂，當場能決定。</div>
+        <p><b>明天的做法：</b>挑一件剛做完的事，在公司頻道寫三句：發生什麼、為什麼這樣選、結果怎麼樣，並寫上一起做的人，讓下一個遇到的人查得到。</p>
+
+      </div>
+    </div>
+  </details>
+
+  <details class="sec s2" id="sec-5" open>
+    <summary><h2>結語：帶回團隊的 6 個問題</h2></summary>
+    <div class="body">
+      <p class="key">AI 可以一直寫，但做哪一個、為什麼這樣做、出事誰處理，仍需要一個人站出來；那就是團隊需要的人。 <a class="ts" href="https://www.youtube.com/watch?v=q3TvqywTcV4&amp;t=610s" title="從這裡開始看">10:10</a></p>
+      <div class="detail">
+        <p>講者回到開頭的問題，並把六個 mindset 各化成一個可以在會議上問團隊的問題：</p>
+        <ul>
+          <li><b>開工：</b>這個不做會怎樣？／agent 說做完了，我們憑什麼相信？</li>
+          <li><b>交付：</b>不看 AI 的說明，誰講得出為什麼？／上線之後，誰會回來看結果？</li>
+          <li><b>放大影響力：</b>你休假兩個禮拜，哪件事會停下來？／哪個決定，別的團隊也應該知道？</li>
+        </ul>
+        <p>影片建議把這張圖截圖存起來，下次開會挑一個問題來問就好。</p>
+      </div>
+    </div>
+  </details>
+
+  <div class="take" id="take">
+    <h2>重點整理</h2>
+    <ul>
+      <li>先問值不值得做：動手前寫下「不做會怎樣」，寫不出來就回去問清楚。</li>
+      <li>讓 agent 自己驗收：先講好怎樣算做完，agent 跑完並附證據；信任依風險分級給。</li>
+      <li>講得出為什麼：PR 說明的前三句自己寫（改了什麼、為什麼、哪裡不確定）。</li>
+      <li>上線後還是我的事：會影響客人的 PR，寫明哪天回來看哪個數字，並設好通知。</li>
+      <li>不能只有我會：把規則放進 AGENTS.md，再用 CI 測試強制執行，讓新同事也做得對。</li>
+      <li>讓人放心交給我：主動接事、給主管清楚的選項、把決定寫在公開頻道。</li>
+    </ul>
+  </div>
+
+  <footer>依你貼上的轉錄稿整理，部分為意譯；轉錄稿中有幾處講者引述他人的段落沒有文字（例如 Lauren、Karpathy 的話），故未收錄。影片標題為依內容擬定，頻道與發布日期未知，細節請以影片為準。</footer>
+</main>
+
+<script>
+(function(){
+  var root=document.documentElement;
+  var $=function(id){return document.getElementById(id)};
+  var secs=function(){return document.querySelectorAll('details.sec')};
+  var toast=$('toast'), timer;
+  function say(t){toast.textContent=t;clearTimeout(timer);timer=setTimeout(function(){toast.textContent=''},2500)}
+
+  // Brief / full reading mode
+  function setMode(m){
+    root.setAttribute('data-mode',m);
+    $('m-brief').setAttribute('aria-pressed',String(m==='brief'));
+    $('m-full').setAttribute('aria-pressed',String(m==='full'));
+  }
+  $('m-brief').onclick=function(){setMode('brief')};
+  $('m-full').onclick=function(){setMode('full')};
+  setMode('full');
+
+  // Expand / collapse all
+  $('expand').onclick=function(){secs().forEach(function(d){d.open=true})};
+  $('collapse').onclick=function(){secs().forEach(function(d){d.open=false})};
+
+  // Theme: auto -> dark -> light
+  var themes=['auto','dark','light'], names={auto:'自動',dark:'深色',light:'淺色'}, ti=0;
+  $('theme').onclick=function(){
+    ti=(ti+1)%3; var t=themes[ti];
+    if(t==='auto'){root.removeAttribute('data-theme')}else{root.setAttribute('data-theme',t)}
+    $('theme').textContent='主題：'+names[t];
+  };
+
+  // Table of contents: open the target section, then scroll to it
+  var calm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('.toc a').forEach(function(a){
+    a.addEventListener('click',function(e){
+      var el=document.getElementById(a.getAttribute('href').slice(1));
+      if(!el)return;
+      e.preventDefault();
+      if(el.tagName==='DETAILS')el.open=true;
+      el.scrollIntoView({behavior:calm?'auto':'smooth',block:'start'});
+    });
+  });
+
+  // Copy takeaways
+  $('copy').onclick=function(){
+    var items=[].map.call(document.querySelectorAll('#take li'),function(li){return '• '+li.textContent.trim()});
+    var text=document.title+'\n'+document.querySelector('.src a').href+'\n\n'+items.join('\n');
+    function fallback(){
+      try{
+        var ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
+        document.body.appendChild(ta);ta.select();var ok=document.execCommand('copy');document.body.removeChild(ta);
+        say(ok?'已複製重點':'此環境無法複製，請手動選取文字');
+      }catch(e){say('此環境無法複製，請手動選取文字')}
+    }
+    try{
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(function(){say('已複製重點')},fallback);
+      }else{fallback()}
+    }catch(e){fallback()}
+  };
+})();
+</script>
+</body>
+</html>

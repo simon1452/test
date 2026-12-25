@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EP412 - Matt Pocock 怎麼 Code Review？解決海量 PR 的五個心法 摘要</title>
+<meta name="claude:search" content="整理 AI懶人報 EP412 的重點：Matt Pocock 在 AI Engineer Paris 2026 演講「Fixing the PR Bottleneck」中提出的五個心法。內容包含自動化檢查、測試為什麼會說謊、用 code review agent 守規範、單向門與雙向門，以及 retro。適合想解決 AI 時代 PR 審查瓶頸的工程師。也可稱為 PR 瓶頸、AI code review 方法、skills。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&display=swap">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#EEF1F4; --surface:#FFFFFF; --ink:#14202B; --muted:#52606D; --line:#CBD2D9;
+  --a1:#1F7A6D; --a1-bg:#E3F2EF;
+  --a2:#3B4BA8; --a2-bg:#E8EBF8;
+  --a3:#B4690E; --a3-bg:#FBEFDC;
+  --code-bg:#F4F6F8;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F161D; --surface:#17212B; --ink:#E6ECF1; --muted:#9AA8B5; --line:#2C3A47;
+    --a1:#52C4B0; --a1-bg:#143029;
+    --a2:#8F9CF0; --a2-bg:#1C2347;
+    --a3:#F0B25A; --a3-bg:#3A2A10;
+    --code-bg:#101820; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F161D; --surface:#17212B; --ink:#E6ECF1; --muted:#9AA8B5; --line:#2C3A47;
+  --a1:#52C4B0; --a1-bg:#143029;
+  --a2:#8F9CF0; --a2-bg:#1C2347;
+  --a3:#F0B25A; --a3-bg:#3A2A10;
+  --code-bg:#101820; color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.8 "Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif}
+main{max-width:760px;margin:0 auto;padding:40px 20px 72px}
+a{color:var(--a2);text-underline-offset:3px;word-break:break-all}
+h1,h2,h3{font-family:"Noto Serif TC","Songti TC",serif;line-height:1.35;margin:0}
+h1{font-size:clamp(30px,6vw,44px);font-weight:900}
+h2{font-size:24px;font-weight:900}
+p{margin:10px 0}
+ul{padding-left:1.2em;margin:8px 0} li{margin:6px 0}
+button{font:inherit;font-size:15px;color:var(--ink);background:var(--surface);border:1px solid var(--line);padding:6px 14px;cursor:pointer;min-height:38px}
+button:hover{border-color:var(--ink)}
+button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* REQUIRED: original link box, first element in <main> */
+.src{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--ink);padding:14px 18px;margin:0 0 32px;font-size:15px}
+.src b{display:block;margin-bottom:2px}
+.meta{color:var(--muted);font-size:15px;margin:12px 0 0}
+.lede{font-size:19px;margin:28px 0 8px}
+
+/* Interactive controls */
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 8px}
+.seg{display:inline-flex}
+.seg button+button{border-left:0}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;padding:0;list-style:none}
+.toc a{display:inline-block;padding:4px 12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-decoration:none;font-size:15px;word-break:normal}
+.toc a:hover{border-color:var(--ink)}
+.toast{color:var(--muted);font-size:14px;min-height:1.4em;margin:6px 0 0}
+
+/* Collapsible section cards: use s1 / s2 / s3 for accent color */
+details.sec{margin:20px 0 0;background:var(--surface);border:1px solid var(--line);border-top-width:8px}
+.s1{border-top-color:var(--a1)} .s2{border-top-color:var(--a2)} .s3{border-top-color:var(--a3)}
+.s1 h2{color:var(--a1)} .s2 h2{color:var(--a2)} .s3 h2{color:var(--a3)}
+details.sec>summary{cursor:pointer;padding:16px 22px;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary::after{content:"＋";color:var(--muted);font-size:20px}
+details.sec[open]>summary::after{content:"－"}
+.body{padding:0 22px 22px}
+.key{font-weight:500}
+.ts{display:inline-block;font:14px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;margin-left:8px;padding:0 6px;background:var(--code-bg);color:var(--a2);text-decoration:none;word-break:normal}
+.note{background:var(--a1-bg);padding:12px 16px;margin:10px 0;border-left:4px solid var(--a1)}
+.note b{display:block}
+.note.alt{background:var(--a3-bg);border-left-color:var(--a3)}
+pre{background:var(--code-bg);border:1px solid var(--line);padding:12px 14px;margin:8px 0;overflow-x:auto;font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em;background:var(--code-bg);padding:1px 5px}
+pre code{background:none;padding:0}
+/* Brief mode hides everything marked .detail */
+:root[data-mode="brief"] .detail{display:none}
+
+.take{margin-top:36px;padding:22px;background:var(--ink);color:var(--bg)}
+.take h2{color:var(--bg);margin-bottom:6px}
+.take li{margin:8px 0}
+footer{margin-top:28px;color:var(--muted);font-size:14px}
+:focus-visible{outline:3px solid var(--a2);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+  <div class="src">
+    <b>原始影片連結</b>
+    <a href="https://www.youtube.com/watch?v=T-5FW3KRpgI">https://www.youtube.com/watch?v=T-5FW3KRpgI</a>
+  </div>
+
+  <h1>EP412 - Matt Pocock 怎麼 Code Review？解決海量 PR 的五個心法</h1>
+  <p class="meta">Matt Pocock（Total TypeScript、AI Hero）在 AI Engineer Paris 2026 演講的整理｜頻道：AI懶人報｜發布：2026 年 10 月 2 日</p>
+  <p class="lede">AI 讓開 PR 變得很容易，但要開出值得 review 的 PR 並沒有變容易，於是瓶頸移到人工審查。Matt Pocock 的解法不是少看，而是加強前面兩層：用更難作弊的自動化檢查、獨立的 review agent，加上依風險分流與持續 retro，讓真正需要人看的東西變少。</p>
+
+  <div class="tools">
+    <span class="seg" role="group" aria-label="閱讀模式">
+      <button type="button" id="m-brief" aria-pressed="false">精簡</button>
+      <button type="button" id="m-full" aria-pressed="true">完整</button>
+    </span>
+    <button type="button" id="expand">全部展開</button>
+    <button type="button" id="collapse">全部收合</button>
+    <button type="button" id="copy">複製重點</button>
+    <button type="button" id="theme">主題：自動</button>
+  </div>
+  <p class="toast" id="toast" role="status" aria-live="polite"></p>
+  <ul class="toc" aria-label="段落導覽">
+    <li><a href="#sec-1">一：裝煞車</a></li>
+    <li><a href="#sec-2">二：測試會說謊</a></li>
+    <li><a href="#sec-3">三：兩個 agent</a></li>
+    <li><a href="#sec-4">四：單向門</a></li>
+    <li><a href="#sec-5">五：review 系統</a></li>
+  </ul>
+
+  <details class="sec s1" id="sec-1" open>
+    <summary><h2>心法一：要變快，先裝煞車</h2></summary>
+    <div class="body">
+      <p class="key">代理人讓 PR 數量暴增，沒有煞車就只會得到一堆沒人看得完的「垃圾 PR」，所以要靠品質機制反過來讓整體變快。
+        <a class="ts" href="https://www.youtube.com/watch?v=T-5FW3KRpgI&amp;t=52s" title="從這裡開始看">00:52</a>
+      </p>
+      <div class="detail">
+        <p>Matt 的出發點是：PR 堆積本來就是老問題，AI 讓它更嚴重。軟體工廠（由 agent 主動發起工作）若沒有機制把關，就會變成他說的「slop cannon」，不斷射出品質差的 PR。</p>
+        <p>他把品質把關分成三層，像蛋糕一樣疊起來：</p>
+        <ul>
+          <li><b>自動化檢查</b>：lint、型別檢查、測試等，每次結果都一樣，只花 CPU，不花 token 也不花人力。</li>
+          <li><b>自動化 review</b>：由 agent 檢視程式碼，抓測試沒抓到的問題。</li>
+          <li><b>人工 review</b>：最後一層，也是最貴的一層。</li>
+        </ul>
+        <div class="note"><b>為什麼煞車反而更快</b>程式碼就是 agent 工作的環境，爛程式碼會生出更多爛程式碼。前兩層做得越好，人要看的東西越少、越好看。</div>
+      </div>
+    </div>
+  </details>
+  <details class="sec s2" id="sec-2" open>
+    <summary><h2>心法二：測試會說謊</h2></summary>
+    <div class="body">
+      <p class="key">綠燈的 CI 不代表可以合併；自動化檢查很便宜，但也會「說謊」，後面兩層就是用來抓這些謊的測溫器。
+        <a class="ts" href="https://www.youtube.com/watch?v=T-5FW3KRpgI&amp;t=191s" title="從這裡開始看">03:11</a>
+      </p>
+      <div class="detail">
+        <p>Matt 展示了三種他在自己的 agent 身上看到的測試謊言：</p>
+        <ul>
+          <li><b>同義反覆的測試</b>：實作寫常數 280，測試就斷言「這個常數等於 280」，等於把實作再抄一遍。</li>
+          <li><b>對結構過度敏感的測試</b>：測試直接把原始檔當文字讀進來，比對兩個字串出現的先後順序。只要改了寫法，測試就壞，卻沒有真的渲染畫面。</li>
+          <li><b>不可能失敗的測試</b>：把瀏覽器的 AudioContext 整個換成假物件，測試永遠通過，真正的錯誤模式反而要到上線才發現。</li>
+        </ul>
+        <div class="note"><b>解法：深模組（deep modules）</b>出自 John Ousterhout：用簡單的介面包住複雜的實作。讓 agent 只在介面上寫測試，就不會去碰實作細節。Matt 有一個 skill 可以掃描程式庫、列出「把模組變深」的機會，並附上前後對照。</div>
+        <p>他也整理了一套共同語言（locality、leverage、seam 等）來描述模組，讓團隊討論程式結構時用詞一致。</p>
+      </div>
+    </div>
+  </details>
+  <details class="sec s3" id="sec-3" open>
+    <summary><h2>心法三：寫 code 跟守規範，交給兩個 agent</h2></summary>
+    <div class="body">
+      <p class="key">不要把編碼規範塞進實作 agent：實作已經很吃重，規範應該交給另一個負載較輕的 review agent。
+        <a class="ts" href="https://www.youtube.com/watch?v=T-5FW3KRpgI&amp;t=322s" title="從這裡開始看">05:22</a>
+      </p>
+      <div class="detail">
+        <p>實作 agent 在同一個 context 裡要探索、修改、除錯，已經過載；再疊上一堆規範，表現反而更差。review agent 在獨立的 sub-agent 裡執行，只需要探索，因此有餘裕吃進大量規範。</p>
+        <ul>
+          <li><b>分工</b>：<code>/implement</code> 負責「讓它能動」，<code>/code-review</code> 負責「讓它變好」。他說這其實就是 red、green、refactor：先寫到能動，再用另一個 context 重構。</li>
+          <li><b>規範放哪裡</b>：不要放在全域的 AGENTS.md，改放 <code>coding-standards.md</code>，只有 review agent 會讀。</li>
+          <li><b>不要外包</b>：通用的 review 服務要不是太籠統、誤報多，就是太特定而無法跨語言。建議自己累積並在團隊內分享規範。</li>
+          <li><b>review agent 要直接 commit</b>：只留一堆留言，等於把工作丟給人類。默認該直接修正，有疑問才留言。</li>
+        </ul>
+        <div class="note alt"><b>停止一次寫出完美程式碼</b>別再逼實作 agent 一次到位，接受「先做出來，再修好」的兩段式流程。</div>
+      </div>
+    </div>
+  </details>
+  <details class="sec s1" id="sec-4" open>
+    <summary><h2>心法四：人只守回不去的門</h2></summary>
+    <div class="body">
+      <p class="key">不是每個 PR 都值得同等的人力；用 AWS 的單向門與雙向門分類，把人的時間留給回不去的那種。
+        <a class="ts" href="https://www.youtube.com/watch?v=T-5FW3KRpgI&amp;t=506s" title="從這裡開始看">08:26</a>
+      </p>
+      <div class="detail">
+        <p>多數 PR 是雙向門：合併後隨時可以還原，這正是軟體工程相對於土木工程的好處。只有少數是單向門，做錯就很難回頭。</p>
+        <ul>
+          <li>PR 描述要標明是單向門還是雙向門，並寫出影響範圍（blast radius）。</li>
+          <li>例子：只改錯誤訊息顯示文字、沒有行為變動的 PR，標成雙向門、影響局部。</li>
+          <li>讓審查者盡快看懂「為什麼」：他提到 humanlayer/skills 裡的 <code>/show-me</code>，用圖片與圖表取代大段文字說明。</li>
+        </ul>
+        <div class="note"><b>這是他正在做的 PR skill</b>他說還在摸索最佳做法，所以刻意收集大家的好點子，預告近期釋出。</div>
+      </div>
+    </div>
+  </details>
+  <details class="sec s2" id="sec-5" open>
+    <summary><h2>心法五：review 的是系統</h2></summary>
+    <div class="body">
+      <p class="key">人工 review 看的不只是程式碼，更是產生程式碼的流程；同一句意見不該寫第二次。
+        <a class="ts" href="https://www.youtube.com/watch?v=T-5FW3KRpgI&amp;t=609s" title="從這裡開始看">10:09</a>
+      </p>
+      <div class="detail">
+        <p>團隊共用同一套 skill 與規範檔，等於一起打造 agent 的工作環境。所以每次審查都該問：流程哪裡讓這個問題發生？</p>
+        <ul>
+          <li>原則：絕不在兩個 PR 裡留下同樣的評論。</li>
+          <li>做法：新的 <code>/retro</code> skill，讓 agent 回顧一個 session，或過去一週所有 PR 與 review，找出重複出現的問題。</li>
+          <li>產出：建議新增的自動化檢查與編碼規範，讓下一次 review 更容易。</li>
+        </ul>
+      </div>
+    </div>
+  </details>
+
+  <div class="take" id="take">
+    <h2>重點整理</h2>
+    <ul>
+      <li>列出 PR 會經過哪幾層把關，把空的那一層補起來。</li>
+      <li>測試只准打在模組的介面上，把只是重寫一遍實作的測試刪掉。</li>
+      <li>編碼規範從 AGENTS.md／CLAUDE.md 搬進 coding-standards.md，交給 review agent，讓它直接 commit。</li>
+      <li>每個 PR 先標單向門或雙向門，把人的時間留給單向門。</li>
+      <li>每週跑一次 retro，同一句 review 意見不要寫第二次。</li>
+    </ul>
+  </div>
+
+  <footer>影片本身的逐字稿無法取得（YouTube 擋住存取），章節時間與五個心法標題取自影片說明欄；各段內容是依 Matt Pocock 在 AI Engineer Paris 2026 原始演講的公開逐字稿與投影片意譯整理，該逐字稿在 retro 部分中途截斷，所以最後一節較簡短，細節與 AI懶人報 的說法請以影片為準。</footer>
+</main>
+
+<script>
+(function(){
+  var root=document.documentElement;
+  var $=function(id){return document.getElementById(id)};
+  var secs=function(){return document.querySelectorAll('details.sec')};
+  var toast=$('toast'), timer;
+  function say(t){toast.textContent=t;clearTimeout(timer);timer=setTimeout(function(){toast.textContent=''},2500)}
+
+  // Brief / full reading mode
+  function setMode(m){
+    root.setAttribute('data-mode',m);
+    $('m-brief').setAttribute('aria-pressed',String(m==='brief'));
+    $('m-full').setAttribute('aria-pressed',String(m==='full'));
+  }
+  $('m-brief').onclick=function(){setMode('brief')};
+  $('m-full').onclick=function(){setMode('full')};
+  setMode('full');
+
+  // Expand / collapse all
+  $('expand').onclick=function(){secs().forEach(function(d){d.open=true})};
+  $('collapse').onclick=function(){secs().forEach(function(d){d.open=false})};
+
+  // Theme: auto -> dark -> light
+  var themes=['auto','dark','light'], names={auto:'自動',dark:'深色',light:'淺色'}, ti=0;
+  $('theme').onclick=function(){
+    ti=(ti+1)%3; var t=themes[ti];
+    if(t==='auto'){root.removeAttribute('data-theme')}else{root.setAttribute('data-theme',t)}
+    $('theme').textContent='主題：'+names[t];
+  };
+
+  // Table of contents: open the target section, then scroll to it
+  var calm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('.toc a').forEach(function(a){
+    a.addEventListener('click',function(e){
+      var el=document.getElementById(a.getAttribute('href').slice(1));
+      if(!el)return;
+      e.preventDefault();
+      if(el.tagName==='DETAILS')el.open=true;
+      el.scrollIntoView({behavior:calm?'auto':'smooth',block:'start'});
+    });
+  });
+
+  // Copy takeaways
+  $('copy').onclick=function(){
+    var items=[].map.call(document.querySelectorAll('#take li'),function(li){return '• '+li.textContent.trim()});
+    var text=document.title+'\n'+document.querySelector('.src a').href+'\n\n'+items.join('\n');
+    function fallback(){
+      try{
+        var ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
+        document.body.appendChild(ta);ta.select();var ok=document.execCommand('copy');document.body.removeChild(ta);
+        say(ok?'已複製重點':'此環境無法複製，請手動選取文字');
+      }catch(e){say('此環境無法複製，請手動選取文字')}
+    }
+    try{
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(function(){say('已複製重點')},fallback);
+      }else{fallback()}
+    }catch(e){fallback()}
+  };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>為什麼 AI 總想用 Rust 重寫一切？ 摘要</title>
+<meta name="claude:search" content="這是一支約四分鐘的中文影片的摘要頁，討論為什麼在 AI 編程時代，大家愈來愈愛用 Rust 讓 AI 重寫現有軟體。內容以 Sculta（純 Rust 的 3D 建模引擎）為例，說明 Rust 的所有權機制、編譯器如何成為 AI 的質檢員，以及軟體為 AI 使用者重新設計的趨勢。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&display=swap">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#EEF1F4; --surface:#FFFFFF; --ink:#14202B; --muted:#52606D; --line:#CBD2D9;
+  --a1:#1F7A6D; --a1-bg:#E3F2EF;
+  --a2:#3B4BA8; --a2-bg:#E8EBF8;
+  --a3:#B4690E; --a3-bg:#FBEFDC;
+  --code-bg:#F4F6F8;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F161D; --surface:#17212B; --ink:#E6ECF1; --muted:#9AA8B5; --line:#2C3A47;
+    --a1:#52C4B0; --a1-bg:#143029;
+    --a2:#8F9CF0; --a2-bg:#1C2347;
+    --a3:#F0B25A; --a3-bg:#3A2A10;
+    --code-bg:#101820; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F161D; --surface:#17212B; --ink:#E6ECF1; --muted:#9AA8B5; --line:#2C3A47;
+  --a1:#52C4B0; --a1-bg:#143029;
+  --a2:#8F9CF0; --a2-bg:#1C2347;
+  --a3:#F0B25A; --a3-bg:#3A2A10;
+  --code-bg:#101820; color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.8 "Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif}
+main{max-width:760px;margin:0 auto;padding:40px 20px 72px}
+a{color:var(--a2);text-underline-offset:3px;word-break:break-all}
+h1,h2,h3{font-family:"Noto Serif TC","Songti TC",serif;line-height:1.35;margin:0}
+h1{font-size:clamp(30px,6vw,44px);font-weight:900}
+h2{font-size:24px;font-weight:900}
+p{margin:10px 0}
+ul{padding-left:1.2em;margin:8px 0} li{margin:6px 0}
+button{font:inherit;font-size:15px;color:var(--ink);background:var(--surface);border:1px solid var(--line);padding:6px 14px;cursor:pointer;min-height:38px}
+button:hover{border-color:var(--ink)}
+button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* REQUIRED: original link box, first element in <main> */
+.src{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--ink);padding:14px 18px;margin:0 0 32px;font-size:15px}
+.src b{display:block;margin-bottom:2px}
+.meta{color:var(--muted);font-size:15px;margin:12px 0 0}
+.lede{font-size:19px;margin:28px 0 8px}
+
+/* Interactive controls */
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 8px}
+.seg{display:inline-flex}
+.seg button+button{border-left:0}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;padding:0;list-style:none}
+.toc a{display:inline-block;padding:4px 12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-decoration:none;font-size:15px;word-break:normal}
+.toc a:hover{border-color:var(--ink)}
+.toast{color:var(--muted);font-size:14px;min-height:1.4em;margin:6px 0 0}
+
+/* Collapsible section cards: use s1 / s2 / s3 for accent color */
+details.sec{margin:20px 0 0;background:var(--surface);border:1px solid var(--line);border-top-width:8px}
+.s1{border-top-color:var(--a1)} .s2{border-top-color:var(--a2)} .s3{border-top-color:var(--a3)}
+.s1 h2{color:var(--a1)} .s2 h2{color:var(--a2)} .s3 h2{color:var(--a3)}
+details.sec>summary{cursor:pointer;padding:16px 22px;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary::after{content:"＋";color:var(--muted);font-size:20px}
+details.sec[open]>summary::after{content:"－"}
+.body{padding:0 22px 22px}
+.key{font-weight:500}
+.ts{display:inline-block;font:14px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;margin-left:8px;padding:0 6px;background:var(--code-bg);color:var(--a2);text-decoration:none;word-break:normal}
+.note{background:var(--a1-bg);padding:12px 16px;margin:10px 0;border-left:4px solid var(--a1)}
+.note b{display:block}
+.note.alt{background:var(--a3-bg);border-left-color:var(--a3)}
+pre{background:var(--code-bg);border:1px solid var(--line);padding:12px 14px;margin:8px 0;overflow-x:auto;font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em;background:var(--code-bg);padding:1px 5px}
+pre code{background:none;padding:0}
+/* Brief mode hides everything marked .detail */
+:root[data-mode="brief"] .detail{display:none}
+
+.take{margin-top:36px;padding:22px;background:var(--ink);color:var(--bg)}
+.take h2{color:var(--bg);margin-bottom:6px}
+.take li{margin:8px 0}
+footer{margin-top:28px;color:var(--muted);font-size:14px}
+:focus-visible{outline:3px solid var(--a2);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+  <div class="src">
+    <b>原始影片連結</b>
+    <a href="https://www.youtube.com/watch?v=Ory2FfpBMus">https://www.youtube.com/watch?v=Ory2FfpBMus</a>
+  </div>
+
+  <h1>為什麼 AI 總想用 Rust 重寫一切？</h1>
+  <p class="meta">影片長度約 4 分鐘｜中文</p>
+  <p class="lede">在 AI 編程時代，Rust 從「理念很強但太難寫」變成熱門選擇：它的嚴格編譯器正好給 AI 明確的錯誤反饋，AI 又攤掉了學習成本；加上軟體開始為 AI 這種新使用者重新設計，快、安全、體積小的 Rust 就成了最合適的語言。</p>
+
+  <div class="tools">
+    <span class="seg" role="group" aria-label="閱讀模式">
+      <button type="button" id="m-brief" aria-pressed="false">精簡</button>
+      <button type="button" id="m-full" aria-pressed="true">完整</button>
+    </span>
+    <button type="button" id="expand">全部展開</button>
+    <button type="button" id="collapse">全部收合</button>
+    <button type="button" id="copy">複製重點</button>
+    <button type="button" id="theme">主題：自動</button>
+  </div>
+  <p class="toast" id="toast" role="status" aria-live="polite"></p>
+  <ul class="toc" aria-label="段落導覽">
+    <li><a href="#sec-1">開場</a></li>
+    <li><a href="#sec-2">Rust 與所有權</a></li>
+    <li><a href="#sec-3">過去的門檻</a></li>
+    <li><a href="#sec-4">徹底反轉</a></li>
+    <li><a href="#sec-5">AI 是使用者</a></li>
+    <li><a href="#sec-6">總結</a></li>
+  </ul>
+
+  <details class="sec s1" id="sec-1" open>
+    <summary><h2>開場：兩週 2.9 萬星的 Sculta</h2></summary>
+    <div class="body">
+      <p class="key">有個叫 Sculta 的 Rust 項目，兩週衝上 2.9 萬顆星，引出「大家為什麼突然愛上 Rust」這個問題。
+        <a class="ts" href="https://www.youtube.com/watch?v=Ory2FfpBMus&amp;t=0s" title="從這裡開始看">0:00</a>
+      </p>
+      <div class="detail">
+        <p>愈來愈多人不只讓 AI 開發新功能，而是讓 AI 用 Rust 重寫現有軟體。Sculta 是純 Rust 寫成的 3D 建模引擎，12 月 2 日建倉，兩週內就拿到約 2.9 萬顆星。</p>
+        <div class="note"><b>體積與速度</b>安裝包只有 1.7 MB，Blender 則是 953 MB，小了約 530 倍；作者自測啟動和建模快了幾十倍。它沒有沿用 Blender 的原始碼，而是用 Rust 獨立實現，只做 AI 最常用的多面體建模和 CAD 零件。</div>
+      </div>
+    </div>
+  </details>
+
+  <details class="sec s2" id="sec-2" open>
+    <summary><h2>Rust 是什麼？所有權機制</h2></summary>
+    <div class="body">
+      <p class="key">Rust 追求又快又安全，關鍵在「所有權」：把記憶體錯誤提前到編譯階段攔下。
+        <a class="ts" href="https://www.youtube.com/watch?v=Ory2FfpBMus&amp;t=43s" title="從這裡開始看">0:43</a>
+      </p>
+      <div class="detail">
+        <p>Rust 是一門和 Python、C++ 一樣能開發軟體的程式語言。它編譯成機器碼直接運行，不靠垃圾回收器定期掃記憶體，效能潛力接近 C 和 C++。</p>
+        <ul>
+          <li>每份資料都有一個所有者；所有權轉移後，原本的變數就不能再用。</li>
+          <li>想訪問而不轉移，就得遵守借用規則；規則不合，程式連編譯都過不了。</li>
+          <li>傳統語言裡許多記憶體錯誤要等執行時才暴露，Rust 把風險提前到編譯階段，從語言層面消掉大量常見的記憶體安全漏洞。</li>
+        </ul>
+      </div>
+    </div>
+  </details>
+
+  <details class="sec s3" id="sec-3" open>
+    <summary><h2>過去的最大門檻：太難寫</h2></summary>
+    <div class="body">
+      <p class="key">Rust 的理念很強，但這套機制讓它難寫，開發者喜歡它卻不好上手。
+        <a class="ts" href="https://www.youtube.com/watch?v=Ory2FfpBMus&amp;t=90s" title="從這裡開始看">1:30</a>
+      </p>
+      <div class="detail">
+        <p>習慣其他語言的人上手會發現，許多簡單操作突然變複雜：變數怎麼傳、資料何時釋放、為什麼這裡不能同時借用。寫個小程式也可能和編譯器較勁半天。</p>
+        <p>過去要用 Rust 做大項目，得有一隊熟悉它的人，學習和維護成本都擺在那裡，很多團隊算完帳就放棄了。</p>
+      </div>
+    </div>
+  </details>
+
+  <details class="sec s1" id="sec-4" open>
+    <summary><h2>徹底反轉：嚴格編譯器變成質檢員</h2></summary>
+    <div class="body">
+      <p class="key">AI Coding 出現後，Rust 嚴格的編譯器反而成了 AI 的反饋機制。
+        <a class="ts" href="https://www.youtube.com/watch?v=Ory2FfpBMus&amp;t=116s" title="從這裡開始看">1:56</a>
+      </p>
+      <div class="detail">
+        <p>讓 AI 生成程式碼，再讓它依編譯器的錯誤訊息自己修改。程式碼不符規則，編譯器會明確指出錯在哪裡，AI 拿著訊息繼續修，越修越對。寬鬆的語言則是程式能跑，但對不對沒人告訴你。</p>
+        <ul>
+          <li>開發方式改變：人不一定親手寫每一行，更多是定設計、定功能、做測試、判斷結果對不對。</li>
+          <li>Rust 原本最高的學習成本，在某些項目裡被 AI 攤薄了。</li>
+          <li>選語言的算法也變了：除了人能不能高效使用，還要看 AI 能不能幫你用好。</li>
+        </ul>
+      </div>
+    </div>
+  </details>
+
+  <details class="sec s2" id="sec-5" open>
+    <summary><h2>回到 Sculta：AI 成為軟體的使用者</h2></summary>
+    <div class="body">
+      <p class="key">過去軟體為人類操作習慣而設計，現在 AI 也是使用者，而它要的是明確的接口，不是介面。
+        <a class="ts" href="https://www.youtube.com/watch?v=Ory2FfpBMus&amp;t=163s" title="從這裡開始看">2:43</a>
+      </p>
+      <div class="detail">
+        <p>AI 不需要圖形介面、選單和按鈕，需要的是一組工具和能快速執行的命令。Sculta 就這樣設計：沒有介面，提供命令列和 MCP 介面給 AI 使用，1.7 MB 說裝就裝。</p>
+        <div class="note alt"><b>講者的親身經驗</b>講者做影片 3D 預演、寫腳本、批量處理素材，很多工作交給 AI。他的體會是：為人類設計的軟體介面越複雜，AI 越容易出錯；介面越簡單明確，AI 做得越穩。</div>
+        <p>因此未來很多軟體會被拆分、重新設計甚至重新開發，不再只為人類操作而存在，也為 AI 的調用與自動化而設計。Rust 快、安全、體積小，編譯器還能當 AI 的質檢員，是這個過程中最有吸引力的選擇之一。</p>
+      </div>
+    </div>
+  </details>
+
+  <details class="sec s3" id="sec-6" open>
+    <summary><h2>總結：為什麼 AI 總想用 Rust 重寫一切？</h2></summary>
+    <div class="body">
+      <p class="key">Rust 的強項正好對上 AI 的需求，它的短板又正好被 AI 補上。
+        <a class="ts" href="https://www.youtube.com/watch?v=Ory2FfpBMus&amp;t=225s" title="從這裡開始看">3:45</a>
+      </p>
+      <div class="detail">
+        <p>強項（快、安全、體積小、編譯器反饋）符合 AI 的需求；短板（難寫、學習成本高）則由 AI 來補。講者最後預告未來會看到越來越多為 AI 打造的軟體（轉錄稿到此中斷）。</p>
+      </div>
+    </div>
+  </details>
+
+  <div class="take" id="take">
+    <h2>重點整理</h2>
+    <ul>
+      <li>Sculta 是純 Rust 的 3D 建模引擎，1.7 MB（Blender 為 953 MB），兩週獲得約 2.9 萬顆星。</li>
+      <li>Rust 靠所有權與借用規則，在編譯階段攔下記憶體錯誤，兼顧速度與安全，代價是難寫。</li>
+      <li>AI 能依編譯器的錯誤訊息自行修正，嚴格的編譯器成了質檢員，學習成本也被攤薄。</li>
+      <li>AI 成為軟體的使用者，偏好命令列和 MCP 這類簡單明確的接口，軟體會為 AI 重新設計。</li>
+      <li>Rust 的強項對上 AI 的需求，短板又由 AI 補上，所以 AI 總想用 Rust 重寫一切。</li>
+    </ul>
+  </div>
+
+  <footer>依你貼上的轉錄稿整理，部分為意譯；轉錄稿在結尾處中斷，最後一句未完整。影片標題為依內容擬定，頻道與發布日期未知，細節請以影片為準。</footer>
+</main>
+
+<script>
+(function(){
+  var root=document.documentElement;
+  var $=function(id){return document.getElementById(id)};
+  var secs=function(){return document.querySelectorAll('details.sec')};
+  var toast=$('toast'), timer;
+  function say(t){toast.textContent=t;clearTimeout(timer);timer=setTimeout(function(){toast.textContent=''},2500)}
+
+  // Brief / full reading mode
+  function setMode(m){
+    root.setAttribute('data-mode',m);
+    $('m-brief').setAttribute('aria-pressed',String(m==='brief'));
+    $('m-full').setAttribute('aria-pressed',String(m==='full'));
+  }
+  $('m-brief').onclick=function(){setMode('brief')};
+  $('m-full').onclick=function(){setMode('full')};
+  setMode('full');
+
+  // Expand / collapse all
+  $('expand').onclick=function(){secs().forEach(function(d){d.open=true})};
+  $('collapse').onclick=function(){secs().forEach(function(d){d.open=false})};
+
+  // Theme: auto -> dark -> light
+  var themes=['auto','dark','light'], names={auto:'自動',dark:'深色',light:'淺色'}, ti=0;
+  $('theme').onclick=function(){
+    ti=(ti+1)%3; var t=themes[ti];
+    if(t==='auto'){root.removeAttribute('data-theme')}else{root.setAttribute('data-theme',t)}
+    $('theme').textContent='主題：'+names[t];
+  };
+
+  // Table of contents: open the target section, then scroll to it
+  var calm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('.toc a').forEach(function(a){
+    a.addEventListener('click',function(e){
+      var el=document.getElementById(a.getAttribute('href').slice(1));
+      if(!el)return;
+      e.preventDefault();
+      if(el.tagName==='DETAILS')el.open=true;
+      el.scrollIntoView({behavior:calm?'auto':'smooth',block:'start'});
+    });
+  });
+
+  // Copy takeaways
+  $('copy').onclick=function(){
+    var items=[].map.call(document.querySelectorAll('#take li'),function(li){return '• '+li.textContent.trim()});
+    var text=document.title+'\n'+document.querySelector('.src a').href+'\n\n'+items.join('\n');
+    function fallback(){
+      try{
+        var ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
+        document.body.appendChild(ta);ta.select();var ok=document.execCommand('copy');document.body.removeChild(ta);
+        say(ok?'已複製重點':'此環境無法複製，請手動選取文字');
+      }catch(e){say('此環境無法複製，請手動選取文字')}
+    }
+    try{
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(function(){say('已複製重點')},fallback);
+      }else{fallback()}
+    }catch(e){fallback()}
+  };
+})();
+</script>
+</body>
+</html>
